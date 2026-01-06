@@ -137,11 +137,14 @@ retriever = vector_store.as_retriever(
 # --------------------
 
 
-def stream_response(message, history, request: Request):
+def stream_response(message, history, request: gr.Request):
     if not message:
         return
 
-    ip = request.client.host
+    # Check for the proxy header first, then fallback to direct host
+    # running behind Nginx
+    ip = request.headers.get("x-forwarded-for") or request.client.host
+
     allowed, error_msg = check_quota(ip)
     if not allowed:
         yield error_msg
@@ -186,8 +189,9 @@ with gr.Blocks(theme=gr.themes.Soft()) as demo:
     gr.Markdown(
         f"""
         ### AI Legal Assistant
-        Database: {db_count} dokumen
-        Batas: 10 pertanyaan/IP/hari, 100 pertanyaan/hari (global)
+        #### UU Nomor 1 tahun 2024 tentang perubahan kedua atas UU Nomor 11 tahun 2008 tentang Informasi dan Transaksi Elektronik
+        #### Database: {db_count} dokumen
+        #### Batas: 10 pertanyaan/IP/hari 100 pertanyaan/hari (global)
         """
     )
 
